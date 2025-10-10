@@ -7,7 +7,7 @@ import random
 ua = fake_useragent.UserAgent()
 scraper = cloudscraper.create_scraper()
 
-def collect_data(num):
+def collect_data(name_skin):
     result = []
     offset = 0
     page = 0
@@ -17,7 +17,7 @@ def collect_data(num):
     }
 
     while True:
-        url = f'https://cs.money/2.0/market/sell-orders?limit=60&offset={offset}&type={num}'
+        url = f'https://cs.money/2.0/market/sell-orders?limit=60&offset={offset}&name={name_skin}'
         response = scraper.get(url, headers=headers)
 
         if response.status_code == 200:
@@ -54,17 +54,18 @@ def collect_data(num):
         offset += 60
         page += 1
 
-        time.sleep(random.randint(3, 5))
+        time.sleep(random.uniform(0.0, 0.2))
 
-    with open(f"reports/result_{num}.json", "w", encoding="utf-8") as file:
+    with open(f"reports/result_{name_skin}.json", "w", encoding="utf-8") as file:
         json.dump(result, file, indent=4, ensure_ascii=False)
         result.clear()
 
 
 def main():
-
-    num = int(input('Enter category number: '))
-    collect_data(num)
+    name_skin = input('Enter name skin: ').split()
+    name_skin = '%20'.join(name_skin)
+    print(name_skin)
+    collect_data(name_skin)
 
 
 if __name__ == '__main__':
